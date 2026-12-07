@@ -106,6 +106,8 @@ function reviewIdsOf(sections) {
   return ids;
 }
 
+function repeatSlots(a, n) { var o = []; for (var i = 0; i < n; i++) o = o.concat(a); return o; }
+
 /* ---------------- ชุดประจำวัน ---------------- */
 function buildDailySet(ctx) {
   var T3 = ctx.levels.tiers, rot = ctx.rot, topic = rot.topic, round = planRound(ctx.rounds[topic]), setNo = rot.setNo, local = {};
@@ -121,7 +123,8 @@ function buildDailySet(ctx) {
   // B การสังเกต
   var bSlots = ['seq', 'seq', 'vis', 'odd', 'err', 'FIX'];
   var revB = takeReviews(ctx, ['observe'], MAX_REVIEW.B, local), bItems = [];
-  var bNew = bSlots.slice(0, DAILY_B_COUNT - revB.length);
+  var SF = Math.max(1, Math.min(3, Math.floor(Number(ctx.sizeFactor) || 1)));   // SIZE_FACTOR: B/C ก็ × factor เวลาแนะนำเท่าเดิม
+  var bNew = repeatSlots(bSlots, SF).slice(0, DAILY_B_COUNT * SF - revB.length);
   bNew.forEach(function (g) {
     var it = null;
     if (g === 'FIX') it = pickFixed(ctx, ['สังเกต'], T3.observe, {});
@@ -133,7 +136,7 @@ function buildDailySet(ctx) {
   // C คิดวิเคราะห์
   var revC = takeReviews(ctx, ['word', 'analytic'], MAX_REVIEW.C, local), cItems = [];
   var cSlots = [['word', 'w', T3.word], ['word', 'w', T3.word], ['analytic', 'data', T3.analytic], ['analytic', 'logic', T3.analytic], ['analytic', 'count', T3.analytic], 'FIX'];
-  cSlots.slice(0, DAILY_C_COUNT - revC.length).forEach(function (sl) {
+  repeatSlots(cSlots, SF).slice(0, DAILY_C_COUNT * SF - revC.length).forEach(function (sl) {
     var it = null;
     if (sl === 'FIX') it = pickFixed(ctx, ['ตรรกะ', 'โจทย์ปัญหา', 'อ่านข้อมูล'], T3.analytic, {});
     cItems.push(it || (sl === 'FIX' ? genTpl('analytic', 'logic', T3.analytic, ctx, local) : genTpl(sl[0], sl[1], sl[2], ctx, local)));

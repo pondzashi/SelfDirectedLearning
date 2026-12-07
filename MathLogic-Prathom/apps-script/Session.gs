@@ -55,7 +55,7 @@ function getTodaySet(req) {
     if (dm.status !== 'ready') return { status: dm.status, date: today, child: childLabel(), startDate: dm.startDate || '' };
     if (dm.needFinalize) { finalizePlacement(today); st = getState(); rs = readRotation(); }
     var slot = wantCatch ? 2 : 1, L = readLevels(), hist = historyContext(today);
-    var ctx = { levels: L, rot: rs.rot, rounds: rs.rounds, targetMult: cfg.TARGET_MULTIPLIER, yFactor: cfg.ASSESS_Y_FACTOR,
+    var ctx = { levels: L, rot: rs.rot, rounds: rs.rounds, targetMult: cfg.TARGET_MULTIPLIER, yFactor: cfg.ASSESS_Y_FACTOR, sizeFactor: cfg.SIZE_FACTOR,
       usedSigs: hist.usedSigs, recentTpl: hist.recentTpl, bankUsed: hist.bankUsed, bank: readBank(), reviews: [] };
     setRng(mulberry32(hashStr(today + '|' + dm.mode + '|' + slot + '|' + JSON.stringify([rs.rot, rs.rounds, L.tiers, st.placementDays.length]))));
     var set;
