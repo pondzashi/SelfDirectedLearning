@@ -491,7 +491,8 @@ var ROUND_PLAN = {
 
 function planRound(round) { return Math.max(1, Math.min(MAX_PLAN_ROUND, Number(round) || 1)); }
 /** คืนแผนของชุดที่ setNo (1–6): {total, pages:[{kind, lvl, v}]} */
-function setPlan(topic, round, setNo) {
+function setPlan(topic, round, setNo, factor) {
+  factor = Math.max(1, Math.min(3, Math.floor(Number(factor) || 1)));
   var rp = ROUND_PLAN[topic][planRound(round)], total = rp.total, np = Math.ceil(total / PAGE_SIZE), pages = [], j;
   if (rp.steps) {
     for (j = 0; j < np; j++) pages.push({ kind: 'step:' + rp.steps[(setNo + j) % rp.steps.length], lvl: 1, v: 0 });
@@ -502,6 +503,13 @@ function setPlan(topic, round, setNo) {
   }
   pages = pages.slice(0, np);
   pages.forEach(function (pg, i) { pg.n = i === np - 1 ? total - PAGE_SIZE * (np - 1) : PAGE_SIZE; });
+  // SIZE_FACTOR > 1 (เช่น พี่ที่อยู่ชั้นสูงกว่า): จำนวนข้อ × factor ในเวลาเป้าหมายเท่าเดิม
+  // หน้าที่เพิ่มเป็นหน้าสุ่มชนิดเดียวกันต่อท้ายหน้าเดิม (ไม่ใช่แบบรูปซ้ำ)
+  if (factor > 1) {
+    var more = [];
+    pages.forEach(function (pg) { more.push(pg); for (var k = 1; k < factor; k++) more.push({ kind: pg.kind, lvl: Math.max(1, pg.lvl), v: 0, n: pg.n, extraSize: true }); });
+    pages = more; total *= factor; np *= factor;
+  }
   // ชุดที่ 1–2 (หน้าแบบรูป): ท้ายชุดมีหน้าสุ่มตรวจ 1 หน้า (ไม่มีแบบรูป) กันการตอบตามแบบรูปอย่างเดียว
   if (!rp.steps && setNo <= 2) {
     var ents = rp.sets[setNo - 1], last = ents[ents.length - 1][0];
@@ -534,7 +542,7 @@ function setXSec(topic, round, setNo) {
  * คืน {items, pages:[{n, start, kind, label, lvl, pattern, title, observe}], xSec}
  */
 function buildASetItems(topic, round, setNo, ctx) {
-  var plan = setPlan(topic, round, setNo), warm = warmPlan(topic, setNo), items = [], pages = [], inSet = {};
+  var plan = setPlan(topic, round, setNo, ctx && ctx.sizeFactor), warm = warmPlan(topic, setNo), items = [], pages = [], inSet = {};
   warm.concat(plan.pages).forEach(function (pg, pi) {
     var kind = pageKind(pg.kind), n = pg.n, got = [], obs = null, pattern = false;
     if (pg.lvl === 0 && kind.pat && !pg.check) {

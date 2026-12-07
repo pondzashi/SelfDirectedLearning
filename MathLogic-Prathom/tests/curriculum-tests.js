@@ -179,6 +179,28 @@ console.log('== ฝึกเพิ่ม/อุ่นเครื่อง');
   ok(Object.keys(bank).length >= 3 && Object.keys(bank).every((k) => bank[k].length > 0 && bank[k].every((x) => x.extra)), 'คลังข้อสำรองครอบคลุมทุกแบบในชุด (' + Object.keys(bank).length + ' แบบ)');
   ok(G('warmPlan')('add', 6).length === 0 && G('warmPlan')('frac', 5).length === 2 && G('warmPlan')('mul', 1).every((p) => p.kind === 'warm.muldiv'), 'ชุดที่ 6 ไม่มีอุ่นเครื่อง · เศษส่วน/คูณใช้อุ่นเครื่องสูตรคูณ');
 }
+console.log('== SIZE_FACTOR (ข้อ × 2 ในเวลาเท่าเดิม)');
+TOPICS.forEach((t) => [1, 2, 3].forEach((r) => {
+  for (let s = 1; s <= 6; s++) {
+    G('setRng')(G('mulberry32')(s * 7 + r));
+    const b1 = G('buildASetItems')(t, r, s, { usedSigs: {} }), b2 = G('buildASetItems')(t, r, s, { usedSigs: {}, sizeFactor: 2 }), tag = t + ' รอบ ' + r + ' ชุด ' + s + ' ×2';
+    const main1 = b1.items.filter((x) => !x.warm).length, main2 = b2.items.filter((x) => !x.warm).length, ck = (s <= 2 && r <= 2) ? 10 : 0;
+    ok(main2 === (main1 - ck) * 2 + ck, tag + ' ข้อหลัก ×2 (ได้ ' + main2 + ' จาก ' + main1 + ')');
+    ok(b2.xSec === b1.xSec, tag + ' เวลาเป้าหมาย X เท่าเดิม');
+    ok(b2.pages.filter((p) => p.pattern).length === b1.pages.filter((p) => p.pattern).length, tag + ' หน้าแบบรูปเท่าเดิม (หน้าที่เพิ่มเป็นหน้าสุ่ม)');
+    ok(b2.pages.every((p) => p.n >= 1 && p.n <= 10) && b2.pages.reduce((a, p) => a + p.n, 0) === b2.items.length, tag + ' หน้าละไม่เกิน 10 ข้อ');
+    const sigs = b2.items.filter((x) => !x.pattern).map((x) => x.sig);
+    ok(new Set(sigs).size >= Math.ceil(sigs.length * 0.6), tag + ' หน้าสุ่มข้อซ้ำไม่เกิน 40% (พื้นที่โจทย์รอบ 1 มีจำกัด ' + new Set(sigs).size + '/' + sigs.length + ')');
+    b2.items.forEach((it) => { const e = verify(it); if (e) ok(false, tag + ' ' + it.q + ' ' + e); });
+  }
+}));
+{
+  const rv = (c) => G('buildDailySet')(Object.assign({ levels: { addsub: 3, mul: 1, div: 1, fracdec: 1, tiers: { word: 2, observe: 2, analytic: 2 } }, usedSigs: {}, recentTpl: {}, bank: [], bankUsed: {}, reviews: [], rot: G('rotInit')(), rounds: G('rotRounds0')() }, c));
+  G('setRng')(G('mulberry32')(9)); const d1 = rv({}); G('setRng')(G('mulberry32')(9)); const d2 = rv({ sizeFactor: 2 });
+  ok(d1.sections[1].items.length === 6 && d1.sections[2].items.length === 6 && d2.sections[1].items.length === 12 && d2.sections[2].items.length === 12, 'B/C ×2 = 12 ข้อ (ปกติ 6)');
+  ok(d2.sections[1].recSec === d1.sections[1].recSec && d2.sections[0].targetSec === d1.sections[0].targetSec && d2.meta.xSec === d1.meta.xSec, 'เวลาแนะนำ B/C และเป้า X ของ A เท่าเดิม');
+  ok(new Set(d2.sections[1].items.concat(d2.sections[2].items).map((x) => x.sig)).size === 24, 'B/C ×2 ไม่มีข้อซ้ำ');
+}
 console.log('== ตัวเลื่อนสถานะ');
 {
   const A = G('rotAfterSet'), R0 = G('rotRounds0')(), init = G('rotInit')();

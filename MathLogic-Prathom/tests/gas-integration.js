@@ -407,6 +407,21 @@ ok(dses.sets.length === 2 && dses.sets.every(x => x.pageCount >= 12 && x.pageCou
 if (process.env.DASH_OUT2) { b2.__ses = dses; fs.writeFileSync(process.env.DASH_OUT2, JSON.stringify(b2)); }
 ok(b2.kpi.sessions === G('readDailyRows')(500).length, 'Dashboard: นับชุดทั้งหมดตรงกับแถวผลรายวัน');
 
+/* ============ พี่ (SIZE_FACTOR = 2) + อีเมลของเด็ก ============ */
+console.log('\n== SIZE_FACTOR / CHILD_EMAIL');
+CLOCK.today = '2026-12-01';
+G('setSetting')('SIZE_FACTOR', 2); G('setSetting')('CHILD_EMAIL', 'kid@example.com');
+{
+  const s2 = G('getTodaySet')();
+  const base = G('setXSec')(s2.meta.topic, s2.meta.round, s2.meta.setNo);
+  ok(s2.status === 'ready' && s2.sections[1].items.length === 12 && s2.sections[2].items.length === 12, 'พี่: B/C ×2 = 12 ข้อ');
+  ok(s2.sections[0].items.filter((i) => !i.warm && !i.review).length >= 2 * 50 && s2.meta.xSec === Math.round(base * G('getSettings')().TARGET_MULTIPLIER), 'พี่: ส่วน A ×2 แต่เวลาเป้าหมายเท่าเดิม');
+  ok(G('recipients')().indexOf('kid@example.com') >= 0, 'CHILD_EMAIL อยู่ในผู้รับอีเมล');
+  const pay = botResult(s2, 2), before = mails.length, r = G('submitSession')(pay);
+  ok(r.ok && mails.length === before + 1 && mails[mails.length - 1].to.indexOf('kid@example.com') >= 0, 'พี่: ส่งผลได้ และอีเมลถึงเด็กด้วย');
+  G('setSetting')('SIZE_FACTOR', 9); ok(G('getSettings')().SIZE_FACTOR === 3, 'SIZE_FACTOR สูงสุด 3');
+  G('setSetting')('SIZE_FACTOR', 1); G('setSetting')('CHILD_EMAIL', '');
+}
 console.log('\nสรุป: ตรวจ ' + checks + ' รายการ ผิด ' + fails);
 if (fails) { console.log(logs.slice(-5).join('\n')); }
 process.exit(fails ? 1 : 0);
