@@ -143,7 +143,8 @@ function dashAlerts(x) {
   var lastAssess = (x.list || []).filter(function (d) { return d.mode === 'ประจำวัน' && d.setNo === ROT_SETS; }).slice(-1)[0];
   if (lastAssess && lastAssess.pass === 'ผ่าน(ช้า)') out.push({ level: 'info', text: '⚑ สัปดาห์' + lastAssess.topic + 'ล่าสุดผ่านแต่ช้ากว่าเป้า (ใช้ ' + fmtSec(lastAssess.A.totalSec) + ' เป้า ' + fmtSec(lastAssess.x) + ')' });
   if (lastAssess && lastAssess.pass === 'ไม่ผ่าน') out.push({ level: 'warn', text: 'สัปดาห์' + lastAssess.topic + 'ล่าสุดยังไม่ผ่านการประเมิน (' + (lastAssess.repeat ? 'ซ้ำแล้ว ระบบไปต่อหัวข้อถัดไป' : 'ต้องทำซ้ำ') + ')' });
-  if (x.missed >= 2) out.push({ level: 'warn', text: 'ไม่ได้ฝึกมา ' + x.missed + ' วันฝึกติดต่อกัน' });
+  if (x.required === false) out.push({ level: 'info', text: 'ทำแบบฝึกวันไหนก็ได้ ไม่บังคับ (DAILY_REQUIRED = 0) จึงไม่เตือนเรื่องขาดวัน' });
+  else if (x.missed >= 2) out.push({ level: 'warn', text: 'ไม่ได้ฝึกมา ' + x.missed + ' วันฝึกติดต่อกัน' });
   var recent = (x.list || []).filter(function (d) { return d.mode === 'ประจำวัน'; }).slice(-3);
   if (recent.length === 3) {
     var avgA = recent.reduce(function (s, d) { return s + (d.aPct || 0); }, 0) / 3;

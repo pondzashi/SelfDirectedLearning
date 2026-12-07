@@ -17,6 +17,7 @@ var DEFAULT_SETTINGS = [
   ['MAX_REPEATS', 3, 'ถ้าทำขั้นเดิมไม่ผ่านติดกันกี่ครั้ง ให้สลับไปฝึกทักษะอื่นก่อน (และแจ้งผู้ปกครอง)'],
   ['PLACEMENT_BACKOFF', 1, 'หลังวัดระดับ ถอยกลับกี่ขั้นเพื่อเริ่มจากระดับที่คล่อง'],
   ['DELTA_THRESHOLD', 3, 'เปลี่ยนแปลงไม่เกินกี่ % ถือว่า "เท่าเดิม" (สีเทา) ในรายงานรายเดือน'],
+  ['DAILY_REQUIRED', 1, 'ต้องฝึกทุกวันฝึกหรือไม่: 1 = ต้องทำทุกวัน (Dashboard เตือนเมื่อขาด) · 0 = ทำวันไหนก็ได้ ไม่บังคับ (ไม่เตือนเรื่องขาดวัน)'],
   ['SIZE_FACTOR', 1, 'จำนวนข้อประจำวัน × ค่านี้ ในเวลาเป้าหมายเท่าเดิม (ส่วน A, B, C) · 1 = ปกติ · 2 = สองเท่า (เช่น พี่ที่อยู่ชั้นสูงกว่า) สูงสุด 3 · ไม่มีผลกับแบบวัดระดับ/แบบวัดผลรายเดือน'],
   ['CHILD_EMAIL', '', 'อีเมลของเด็กเอง (ไม่บังคับ) ถ้าใส่ จะได้รับอีเมลสรุปเหมือนผู้ปกครอง'],
   ['EXTRA_MAX_ROUNDS', 1, 'ฝึกเพิ่มเมื่อทำผิด (ส่วน A): วนได้กี่รอบ 1 = ผิดในชุดหลักแล้วฝึกเพิ่มรอบเดียว (ค่าเริ่มต้น) · 2 = ถ้าผิดในข้อฝึกเพิ่มรอบแรก ให้ฝึกเพิ่มอีกรอบ (ข้อละ 5 ข้อ) ฯลฯ สูงสุด 5 · ไม่จับเวลาและไม่มีผลกับผ่าน/ไม่ผ่าน'],
@@ -59,11 +60,12 @@ function getSettings() {
     });
   }
   cfg.START_DATE = cellToYmd(cfg.START_DATE);
-  ['SIZE_FACTOR', 'EXTRA_MAX_ROUNDS', 'ASSESS_Y_FACTOR', 'DASH_GREEN', 'DASH_YELLOW', 'TARGET_MULTIPLIER', 'MAX_REPEATS', 'PLACEMENT_BACKOFF', 'DELTA_THRESHOLD', 'A_MAX_SEC', 'LOW_BANK_THRESHOLD', 'BANK_RECENT_DAYS'].forEach(function (k) { cfg[k] = Number(cfg[k]); });
+  ['DAILY_REQUIRED', 'SIZE_FACTOR', 'EXTRA_MAX_ROUNDS', 'ASSESS_Y_FACTOR', 'DASH_GREEN', 'DASH_YELLOW', 'TARGET_MULTIPLIER', 'MAX_REPEATS', 'PLACEMENT_BACKOFF', 'DELTA_THRESHOLD', 'A_MAX_SEC', 'LOW_BANK_THRESHOLD', 'BANK_RECENT_DAYS'].forEach(function (k) { cfg[k] = Number(cfg[k]); });
   if (!(cfg.TARGET_MULTIPLIER > 0)) cfg.TARGET_MULTIPLIER = 1;
   if (!(cfg.ASSESS_Y_FACTOR > 1)) cfg.ASSESS_Y_FACTOR = 1.5;
   cfg.EXTRA_MAX_ROUNDS = Math.max(1, Math.min(5, Math.floor(cfg.EXTRA_MAX_ROUNDS) || 1));
   cfg.SIZE_FACTOR = Math.max(1, Math.min(3, Math.floor(cfg.SIZE_FACTOR) || 1));
+  cfg.DAILY_REQUIRED = cfg.DAILY_REQUIRED === 0 ? 0 : 1;
   if (!(cfg.DASH_GREEN > 0)) cfg.DASH_GREEN = 85;
   if (!(cfg.DASH_YELLOW > 0)) cfg.DASH_YELLOW = 60;
   cfg.PARENT_PIN = cfg.PARENT_PIN == null ? '' : String(cfg.PARENT_PIN);
