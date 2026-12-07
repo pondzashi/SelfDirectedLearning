@@ -48,7 +48,7 @@ function dash_getBundle(pin) {
   var todayRow = list.filter(function (d) { return d.date === today; })[0];
   var rs = readRotation();
   var alerts = dashAlerts({ startDate: cfg.START_DATE, today: today, placement: { done: st.placementDone, days: st.placementDays.length, of: PLACEMENT_DAYS },
-    rot: { topic: rs.rot.topic, round: planRound(rs.rounds[rs.rot.topic]), setNo: rs.rot.setNo, repeat: rs.rot.repeat }, missed: missed, list: list, yellow: yellow, dueReviews: due.length, lowBank: low,
+    required: cfg.DAILY_REQUIRED !== 0, rot: { topic: rs.rot.topic, round: planRound(rs.rounds[rs.rot.topic]), setNo: rs.rot.setNo, repeat: rs.rot.repeat }, missed: missed, list: list, yellow: yellow, dueReviews: due.length, lowBank: low,
     streak: streak, todayDone: !!todayRow, todayPass: todayRow && todayRow.pass });
   var history = list.slice().reverse().slice(0, 60).map(function (d) {
     return { date: d.date, mode: d.mode, skillName: d.skillName, stepLabel: d.stepLabel, pass: d.pass, aPct: d.aPct, bPct: d.bPct, cPct: d.cPct, ratio: d.ratio,

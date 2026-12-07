@@ -52,6 +52,8 @@ const al = G('dashAlerts')(base), txt = al.map((a) => a.text).join('|');
 ok(/ตอนนี้: รอบ 2 · สัปดาห์คูณ · ชุด 3/.test(txt) && /เป็นการทำซ้ำ/.test(txt) && /ไม่ได้ฝึกมา 2 วัน/.test(txt) && /ข้อทบทวนครบกำหนด 9/.test(txt) && /คลังข้อสอบหมวด "สังเกต"/.test(txt) && /ติดต่อกัน 6 วัน/.test(txt) && /วันนี้ลูกทำเสร็จแล้ว/.test(txt), 'alerts: ครบทุกประเภท');
 ok(al.filter((a) => a.level === 'warn').length === 3 && al.filter((a) => a.level === 'good').length === 2, 'alerts: ระดับ warn/good ถูกต้อง');
 ok(G('dashAlerts')(Object.assign({}, base, { startDate: '' })).some((a) => /ยังไม่ได้ตั้งวันเริ่ม/.test(a.text)), 'alerts: ยังไม่ตั้ง START_DATE');
+{ const opt = G('dashAlerts')(Object.assign({}, base, { required: false, missed: 5 })).map((a) => a.text).join('|');
+  ok(!/ไม่ได้ฝึกมา/.test(opt) && /ไม่บังคับ/.test(opt), 'alerts: DAILY_REQUIRED = 0 ไม่เตือนขาดวัน'); }
 const bad = [1, 2, 3].map((i) => G('dashDailyList')([row('2026-11-0' + i, 'ประจำวัน', 'ไม่ผ่าน', 10, 25, { totalSec: 400 })])[0]);
 const al2 = G('dashAlerts')(Object.assign({}, base, { list: bad, rot: null, missed: 0, dueReviews: 0, lowBank: [], streak: 0, todayDone: false })).map((a) => a.text).join('|');
 ok(/ความแม่นยำส่วน A 3 ครั้งล่าสุด/.test(al2) && /เกิน 150%/.test(al2), 'alerts: แม่นยำต่ำ/ช้าเกินติดกัน');
